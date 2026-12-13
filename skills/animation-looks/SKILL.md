@@ -1,28 +1,94 @@
 ---
 name: animation-looks
-description: Video look settings per mode. Restyle a 2D animation (React, Remotion, SVG or plain CSS) into one of ten art looks with code only, no new drawings - Paper Cutout, Pixel Art, Flat Vector, Comic Book, Storybook, Hologram, Neon, Blueprint, Thermal, Retro Terminal. Use when the user asks for an animation style, "make it pixel art", "comic look", "hologram", "neon", "blueprint", "thermal camera", "retro terminal", a style showcase clip, or wants the same characters shown in several styles.
+description: Video look settings per mode, for any tool and any model. Restyle a 2D animation or a finished video into one of ten art looks with code only, no new drawings - Paper Cutout, Pixel Art, Flat Vector, Comic Book, Storybook, Hologram, Neon, Blueprint, Thermal, Retro Terminal. Covers React/Remotion, plain HTML/CSS/SVG, canvas or any language through plain pixel maths, and ffmpeg for a file that is already rendered. Use when the user asks for an animation or video style, "make it pixel art", "comic look", "hologram", "neon", "blueprint", "thermal camera", "retro terminal", a style showcase clip, or wants the same characters shown in several styles.
 ---
 
-# Animation looks: ten art styles from code
+# Animation looks: ten video styles from code
 
 From Tomorrow's Playbook (YouTube `@Tomorrow-Playbook`). One cast, one script, one set of moves: a **look** changes
 only how the picture is painted. Nothing is redrawn and no image model is called.
 
-A look is three groups of values and a few extras:
+This file is written for any assistant and any person. It names no tool of one vendor: where it says "run", use
+whatever shell or code runner you have; where you have none, give the user the command or the code to run.
 
-1. **Colours and ground**: the palette and what moves behind the scene.
-2. **Edges and shadows**: corner radius, border width, the kind of shadow.
-3. **Cast filter**: an SVG or CSS filter over the characters.
-4. **Extras**: screen lines, bursts when something lands, a lower pose rate, a tilted headline.
+## Step 1: pick the route
 
-## How to apply one
+Ask what the user has, not what they want. That decides everything else.
 
-1. Put the values of the look in one object and hand it down (React context, CSS variables, a theme prop). Every
-   component reads colours, radius, border and shadow from it. No component keeps its own literals.
-2. Define the SVG filters once per frame (see `filters.md`) and set `filter: url(#id) <css tint>` on the element that
-   wraps a character. The `url()` goes first, the tint after it.
-3. Draw the ground the look names behind everything.
-4. Leave layout, timing and words alone. If the look changes where things are, it is not a look any more.
+| The user has | Route | Read | Result |
+|---|---|---|---|
+| The source of the animation (components, SVG, canvas code, a game scene) | **A. Restyle at the source** | this file, then the platform file below | The full look: palette, ground, edges, shadows, cast filter, extras |
+| Only a finished video or image | **B. Filter the file** | `platforms/ffmpeg.md` | The cast treatment over the whole picture. The palette and layout stay as they were |
+| Nothing yet, and they will generate pictures with an image or video model | **C. Describe the look** | `platforms/other-tools.md` | A prompt. Not tested by us, and the characters will not stay identical between looks |
+
+Route A by platform:
+
+| Platform | File | Tested by us |
+|---|---|---|
+| React, Remotion, any JSX | `filters.md` | yes: the showcase clip is rendered with it |
+| Plain HTML, CSS, SVG (no framework), and any tool that takes CSS such as a web view or an SVG export | `platforms/css-svg.md` | no: the same filters in plain SVG; a test keeps their numbers equal to the JSX form, but no browser render was checked |
+| Canvas 2D, WebGL textures, Node, Python, Swift, Kotlin, C#, Godot, Unity: anything that can read and write pixels | `platforms/pixels.md` and `scripts/looks.js` | yes: `node --test scripts/looks.test.mjs` |
+| After Effects, DaVinci Resolve, CapCut, Premiere, Blender compositor | `platforms/other-tools.md` | no: a mapping to each tool's own effects |
+
+If the platform is not in the table, use route A with `platforms/pixels.md`: every look is defined there as arithmetic
+on red, green, blue and alpha, which every platform has.
+
+## Step 2: what a look is made of
+
+A look is four groups of values. `looks.json` holds all of them for all ten looks, keyed by id.
+
+1. **Colours and ground** (`colors`, `ground`): 21 named colours and the kind of backdrop.
+2. **Edges and shadows** (`round`, `edge`, `drop`, `titleShadow`, `titleTilt`): corner radius multiplier, border
+   width, the kind of shadow, how the headline is outlined.
+3. **Cast filter** (`cast`, `castTint`, `isCastBare`): what is done to the pixels of the characters.
+4. **Extras** (`castFps`, `hasScanlines`, `hasSparks`): a stepped pose rate, screen lines, bursts.
+
+The 21 colours and where each goes:
+
+| key | use |
+|---|---|
+| `ground`, `groundTo` | backdrop gradient, top and bottom |
+| `grid` | the faint pattern on the backdrop (has its own alpha) |
+| `ink`, `dim` | main text and secondary text on the backdrop |
+| `accent`, `onAccent` | highlight colour, and text that sits on it |
+| `cyan`, `blue`, `orange` | three supporting colours for charts, icons and second-level highlights |
+| `panel`, `panelTo`, `panelEdge` | card fill gradient and card border |
+| `terminal` (the colour, not the look) | fill of code blocks and screens |
+| `good`, `warn` | success and warning marks |
+| `plate`, `plateInk`, `plateDim` | small dark labels (chips, number plates) and their text |
+| `captionFill` | the box behind subtitles (has its own alpha) |
+| `shadow` | colour of every drop shadow |
+
+## Step 3: apply it (route A)
+
+Do these in order. Each step is checkable on one still frame before you go on.
+
+1. **Tokens.** Load the look's entry from `looks.json` into one object and hand it to everything that draws (context,
+   CSS variables, a theme argument, a uniform block). Search the project for colour literals, radii and shadows and
+   replace each with a token. A literal left behind is the first thing that will look wrong.
+2. **Ground.** Draw the backdrop the look names, in `ground` → `groundTo`, with the pattern in `grid`.
+3. **Edges.** Multiply every corner radius by `round`. Set every border to `edge` px (on a 1080-wide frame; scale it
+   with the frame). Build the shadow from `drop` (see the words below).
+4. **Cast.** Put the cast filter and then the tint on the layer that holds the characters, and only on it. If
+   `isCastBare` is true, switch off any sticker edge or baked shadow the characters carry.
+5. **Extras.** Step the clock if `castFps` is set. Add screen lines if `hasScanlines`. Add a burst when a number or a
+   stamp lands if `hasSparks`.
+6. **Leave alone** layout, timing, words and motion paths. If the look moves things, it is not a look any more.
+
+## Step 4: check it
+
+Render one frame of the busiest scene and look at it. Then confirm, for the look you applied:
+
+- Body text against the backdrop has a contrast ratio of 4.5 or more. Text on the accent uses `onAccent`.
+- No colour in the frame is absent from `looks.json` (apart from what the cast filter makes).
+- The characters are still readable at the smallest size they appear. A mosaic eats small characters: see the rules.
+- Corners, borders and shadows agree with the table: `round` 0 has no rounded corner anywhere; `edge` 0 no border.
+- Per look: `pixel` shows square blocks of one colour and steps at 10 poses a second; `flat` has no shadow and no
+  border; `comic` has a black edge round the cast and a tilted headline; `storybook` edges wobble and change on each
+  pose; `hologram` is one hue with lines rolling down; `neon` glows in pink and cyan; `blueprint` shows white lines
+  with ghosted fills; `thermal` runs purple to yellow to white by brightness; `terminal` is green blocks with lines.
+
+Tell the user what you checked and what you could not (for example, that you saw stills but not the motion).
 
 ## The ten looks
 
@@ -65,11 +131,13 @@ Words in the table:
 - **Check contrast.** Body text on the ground needs a WCAG ratio of 4.5 or more in every look. Text that sits on the
   accent colour needs its own colour (dark on yellow, white on red): do not reuse the ink.
 - **No `-webkit-text-stroke` on bold display type.** It eats the letters. For an outlined comic headline, stack eight
-  `text-shadow`s (one per direction) and add one hard offset shadow.
+  `text-shadow`s (one per direction) and add one hard offset shadow. `titleShadow` in `looks.json` is that stack.
 - **No `mix-blend-mode` for the blueprint.** It stops working under a transformed ancestor. Use the `line` filter.
 - **A mosaic has a smallest size.** The pixel filter samples one small square per block. Draw a character at a fifth of
   its size and that sample falls under one pixel of the video, so the character vanishes. Use larger blocks for small
   copies (see `filters.md`).
+- **Filter in RGB.** Screen and multiply blends on YUV planes shift every colour. Convert to RGB before a glow.
+- **A stepped look steps everything on the cast.** Use the held clock for the mouth and the eyes too.
 - **A change of look is a cut.** The whole picture changes in one frame. If your checks flag jumps between frames,
   tell them where the look changes.
 - **Say only what the code does.** A showcase script that says "no shadow" or "all green" must be checked against the
@@ -77,10 +145,17 @@ Words in the table:
 
 ## Showing the looks
 
+- Start by saying where the idea comes from, then show examples.
 - One scene, one look: name it, show it, say in a short phrase what changed.
 - Put the original and the look side by side (a "monitor" with two tiles) so the viewer can compare without
   remembering the last scene.
-- Open with all ten at once, small, so the viewer knows what is coming. Close with all ten and a question.
+- Show all ten at once, small, near the start and again at the end with a question.
+
+## Adding a look of your own
+
+Copy the entry nearest to what you want in `looks.json`, change the colours first, and render a still. Change the
+cast filter last: most of a look is its palette, ground and edges. Keep the 21 keys; a missing key is a hole in a
+component somewhere.
 
 ## What this cannot do
 

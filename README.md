@@ -1,10 +1,10 @@
 # animation-looks
 
-A Claude skill with the settings of ten video looks (modes). It restyles a 2D animation made with React, Remotion,
-SVG or CSS using code only: the same characters, the same script, the same moves, another art style. No new
+A skill for any AI assistant (and for people) with the settings of ten video looks (modes). It restyles a 2D
+animation, or a finished video, using code only: the same characters, the same script, the same moves, another art style. No new
 drawings and no image model.
 
-Skill สำหรับ Claude ที่รวมการตั้งค่าวิดีโอของแต่ละโหมด (look) 10 แบบ ใช้เปลี่ยนสไตล์ภาพของแอนิเมชัน 2D
+Skill สำหรับ AI ทุกตัว (และคนอ่านเองได้) ที่รวมการตั้งค่าวิดีโอของแต่ละโหมด (look) 10 แบบ ใช้เปลี่ยนสไตล์ภาพของแอนิเมชัน 2D
 ด้วยโค้ดล้วน ตัวละครเดิม บทเดิม ท่าเดิม ไม่ต้องวาดใหม่และไม่ใช้ AI สร้างภาพ
 
 From the channel **Tomorrow's Playbook**: YouTube [@Tomorrow-Playbook](https://www.youtube.com/@Tomorrow-Playbook).
@@ -24,29 +24,52 @@ From the channel **Tomorrow's Playbook**: YouTube [@Tomorrow-Playbook](https://w
 | `thermal` | Thermal Cam | brightness mapped to heat colours |
 | `terminal` | Retro Terminal | green on black, in blocks, with screen lines |
 
+## Three ways in
+
+| You have | Use | You get |
+|---|---|---|
+| The source of the animation (React, Remotion, HTML/CSS/SVG, canvas, a game scene, any code that draws) | Route A: restyle at the source | The full look: palette, backdrop, edges, shadows, character filter, extras |
+| Only a finished video or image | Route B: one ffmpeg command | The character treatment over the whole picture |
+| Nothing yet, and an image or video model | Route C: a prompt line per look | Untested, and characters will drift between looks |
+
+Route B in one line:
+
+```bash
+sh skills/animation-looks/scripts/apply-look.sh pixel in.mp4 out.mp4
+```
+
 ## What is in the skill
 
-- `skills/animation-looks/SKILL.md`: how to apply a look, the settings table, and the rules that save a render.
-- `skills/animation-looks/looks.json`: every setting of every mode (21 colours, ground, corners, border, shadow,
-  cast filter, tint, pose rate, extras).
-- `skills/animation-looks/filters.md`: the SVG filters for the characters (pixel, ink, wash, heat, line).
+| File | What it is |
+|---|---|
+| `SKILL.md` | Start here: pick the route, what a look is made of, how to apply and check it, the settings table, the rules |
+| `looks.json` | Every setting of every look: 21 colours, backdrop, corners, border, shadow, character filter, tint, pose rate, extras |
+| `filters.md` | The character filters for React and Remotion (JSX) |
+| `platforms/css-svg.md` | The same for plain HTML, CSS and SVG |
+| `platforms/pixels.md` | Every look as arithmetic on pixels, for canvas, shaders, Python, Swift, game engines, anything |
+| `scripts/looks.js` | That arithmetic as working JavaScript with no dependency, and its tests |
+| `platforms/ffmpeg.md`, `scripts/apply-look.sh` | A look on a finished file |
+| `platforms/other-tools.md` | Video editors, engines and image models (not tested) |
 
-## Install
+What we tested: the JSX filters (our clip is rendered with them), `scripts/looks.js` (`node --test
+skills/animation-looks/scripts/looks.test.mjs`), and every ffmpeg recipe on an image and on a short video with ffmpeg
+8.1. The plain SVG page, the editor mapping and the prompts are not tested.
 
-In Claude Code:
+## Use it with any assistant
+
+| Assistant | How |
+|---|---|
+| Claude Code | `cp -r animation-looks-skill/skills/animation-looks ~/.claude/skills/` (or into a project's `.claude/skills/`) |
+| Assistants that read `AGENTS.md` (Codex, Cursor, Gemini CLI and others) | clone this repository into the project, or copy `skills/animation-looks/` in and add the paragraph from `AGENTS.md` to the project's own |
+| A chat model with file upload (ChatGPT, Gemini, Claude and others) | attach `SKILL.md`, `looks.json` and the one platform file you need, then ask for a look by name |
+| No assistant | read `SKILL.md`; it is written for people too |
 
 ```bash
 git clone https://github.com/natthaphonKhaokkaeo/animation-looks-skill.git
 ```
 
-```bash
-cp -r animation-looks-skill/skills/animation-looks ~/.claude/skills/
-```
-
-For one project only, copy the folder into that project's `.claude/skills/` instead. Without Claude Code, paste
-`SKILL.md` at the top of a chat and attach the other two files.
-
-Then ask for a look by name: "make this scene pixel art", "show my character in all ten looks".
+Then ask for a look by name: "make this scene pixel art", "put the thermal look on this mp4", "show my character in
+all ten looks".
 
 ## What it cannot do
 

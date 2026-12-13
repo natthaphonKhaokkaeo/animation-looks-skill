@@ -1,8 +1,11 @@
 # The cast filters
 
+**This is the React / Remotion (JSX) form.** For plain SVG see `platforms/css-svg.md`; for any other platform see `platforms/pixels.md`.
+
 Define these once per frame inside a zero-size `<svg>` and point at them with `filter: url(#id)`.
-They are written as JSX (React, Remotion); in plain SVG write the attributes in kebab-case
-(`color-interpolation-filters`, `flood-color`, `table-values`, `base-frequency`, `num-octaves`, `x-channel-selector`).
+They are written as JSX (React, Remotion). In plain SVG only two names change, to kebab-case:
+`color-interpolation-filters` and `flood-color`. The rest stay camelCase in SVG too (`tableValues`, `baseFrequency`,
+`numOctaves`, `xChannelSelector`, `yChannelSelector`); written any other way the filter does nothing and says nothing.
 
 All sizes are in the character's own px, at the size it is drawn before any CSS `transform: scale()`.
 
