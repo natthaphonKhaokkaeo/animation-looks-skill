@@ -1,0 +1,27 @@
+LICENSE
+  s_d150e564233694::t_18ef297195db86 1-21
+README.md
+  s_d150e564233694::t_17b87a7581e0ad 1-59
+skills/animation-looks/SKILL.md
+  s_d150e564233694::t_e65f9cc9caa973 1-88
+skills/animation-looks/filters.md
+  s_d150e564233694::t_b8e17024749867 1-79
+skills/animation-looks/looks.json
+  s_d150e564233694::t_72f7751f6f746e 1-343
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cb5d31ff04fc2b11528c21d2eded4f4e4a490900",
+  "prompts": {},
+  "sessions": {
+    "s_d150e564233694": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63e7e091-31a8-4322-b864-b0affe1dd367",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Natthaphon Khaokaeo <197947418+natthaphonKhaokkaeo@users.noreply.github.com>"
+    }
+  }
+}
