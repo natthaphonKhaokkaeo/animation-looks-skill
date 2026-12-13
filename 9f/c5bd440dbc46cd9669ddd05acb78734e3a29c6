@@ -1,0 +1,39 @@
+AGENTS.md
+  s_d150e564233694::t_88e28d4d689934 1-8
+README.md
+  s_d150e564233694::t_89edf450fe6bf6 3-4,7,27,29-33,35,38,41-66,68,71-72
+skills/animation-looks/SKILL.md
+  s_d150e564233694::t_cbcfea97167a41 3,6,11-12,14,16,18-91,134,139-140,148,152-158
+skills/animation-looks/filters.md
+  s_d150e564233694::t_c6c86e51476e79 3-4,6-8
+skills/animation-looks/platforms/css-svg.md
+  s_d150e564233694::t_97ccb328cb66b5 1-81
+skills/animation-looks/platforms/ffmpeg.md
+  s_d150e564233694::t_c0b482e08d652b 1-46
+skills/animation-looks/platforms/other-tools.md
+  s_d150e564233694::t_795be1d6ff878f 1-45
+skills/animation-looks/platforms/pixels.md
+  s_d150e564233694::t_ab2e73755f78ab 1-72
+skills/animation-looks/scripts/apply-look.sh
+  s_d150e564233694::t_b118d2503af862 1-45
+skills/animation-looks/scripts/looks.js
+  s_d150e564233694::t_addc3881a8c8b3 1-128
+skills/animation-looks/scripts/looks.test.mjs
+  s_d150e564233694::t_94e5c6a2535a55 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9fc5bd440dbc46cd9669ddd05acb78734e3a29c6",
+  "prompts": {},
+  "sessions": {
+    "s_d150e564233694": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63e7e091-31a8-4322-b864-b0affe1dd367",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Natthaphon Khaokaeo <197947418+natthaphonKhaokkaeo@users.noreply.github.com>"
+    }
+  }
+}
